@@ -96,7 +96,7 @@ const SP={
   dango:sprite(16,36,g=>{line(g,[[0,-8],[0,16]],2,'#8a5a30');circ(g,0,-11,5,'#f29bb0');circ(g,0,-3,5,'#fff6e4');circ(g,0,5,5,'#8fbf62')}),
   bell:sprite(24,36,g=>{shp(g,'#a8dcec',()=>{g.arc(0,-6,9,Math.PI*.85,Math.PI*.15);g.closePath()});line(g,[[0,-2],[0,6]],1.5);poly(g,'#fff6e4',[[-3,6],[3,6],[3,16],[-3,16]])}),
   chest:sprite(40,34,g=>{shp(g,'#a5562a',()=>g.rect(-16,-2,32,15));shp(g,'#c46a32',()=>{g.moveTo(-16,-2);g.quadraticCurveTo(-16,-14,0,-14);g.quadraticCurveTo(16,-14,16,-2);g.closePath()});line(g,[[-10,-12],[-10,12]],3,'#f0c040');line(g,[[10,-12],[10,12]],3,'#f0c040');circ(g,0,0,4,'#f0c040')}),
-  ebul:sprite(18,18,g=>{circ(g,0,0,7,'#ff5a7a');circ(g,0,0,3.2,'#fff0f0',false)}),
+  ebul:sprite(30,30,g=>{circ(g,0,0,12,'#fff',false);circ(g,0,0,10.5,'#ff1f2e',false);circ(g,0,0,6,'#5a0010',false);circ(g,0,0,4,'#fff',false)}),
   susuki:sprite(40,46,g=>{for(const q of[[-10,-14],[-3,-20],[6,-17],[12,-9]]){shp(g,null,()=>{});g.strokeStyle='#4f7a5c';g.beginPath();g.moveTo(0,20);g.quadraticCurveTo(q[0]/3,0,q[0],q[1]);g.stroke();ell(g,q[0]+2,q[1],2.4,6,'#b9b891',false,.5)}}),
   stone:sprite(36,26,g=>{ell(g,0,3,13,8,'#4b6a68');ell(g,-3,0,6,3,'#64857f',false)}),
   jizo:sprite(30,46,g=>{shp(g,'#7f9690',()=>{g.moveTo(-9,18);g.lineTo(-7,-2);g.lineTo(7,-2);g.lineTo(9,18);g.closePath()});circ(g,0,-9,8,'#8ea59e');poly(g,'#b8402f',[[-7,-2],[7,-2],[0,8]]);line(g,[[-4,-9],[-1,-9]],1.5);line(g,[[1,-9],[4,-9]],1.5)}),
