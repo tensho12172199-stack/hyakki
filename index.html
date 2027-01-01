@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>百鬼の夜明け</title>
+<meta name="claude:search" content="百鬼の夜明け：片手で遊べる自動攻撃サバイバルアクションゲーム。妖怪の大群を避けながら勾玉を集め、レベルアップで武器とお守りを選び、夜明けまで8分間を生き延びる。浮世絵風の夜の野原。ヴァンサバ系、ローグライト、survivors-like game。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="百鬼の夜明け">
+<meta name="theme-color" content="#1d3a3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#1c1a24;--paper:#f3e7cd;--red:#cf3b2a;--teal:#1d3a3c;--gold:#e9b44c;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--teal);color-scheme:light;overscroll-behavior:none;touch-action:none}
+body{position:fixed;inset:0;font:600 16px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,.m{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;font-weight:800}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:2px solid var(--ink);background:var(--paper);border-radius:6px;min-height:48px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--red);color:#fff6e4}
+button:disabled{opacity:.5}
+#hud{position:absolute;inset:0;pointer-events:none;color:#fff6e4}
+#xp{position:absolute;top:var(--t);left:0;right:0;height:12px;background:#0d1b20;border-bottom:2px solid var(--ink)}
+#xp i{display:block;height:100%;width:0;background:#6fd0b4}
+#row{position:absolute;top:calc(var(--t) + 18px);left:calc(12px + var(--l));right:calc(66px + var(--r));display:flex;justify-content:space-between;align-items:baseline;gap:8px;text-shadow:0 1px 0 #000,0 0 4px #000a;font-variant-numeric:tabular-nums}
+#time{font-size:26px;line-height:1.1}
+#pause{pointer-events:auto;position:absolute;top:calc(var(--t) + 18px);right:calc(10px + var(--r));width:46px;min-height:46px;padding:0;background:#f3e7cdd9}
+#pause::before{content:"";display:block;margin:auto;width:14px;height:16px;border:solid var(--ink);border-width:0 5px}
+#own{position:absolute;top:calc(var(--t) + 52px);left:calc(10px + var(--l));display:grid;grid-template-columns:repeat(5,26px);gap:3px}
+#own div{position:relative;width:26px;height:26px}#own img{width:26px;height:26px;display:block}
+#own b{position:absolute;right:-1px;bottom:-4px;font-size:11px;line-height:1;text-shadow:0 0 2px #000,0 0 3px #000}
+#boss{position:absolute;left:14%;right:14%;bottom:calc(var(--b) + 22px);text-align:center;text-shadow:0 1px 3px #000}
+#boss div{height:10px;border:2px solid var(--ink);background:#0d1b20}#boss i{display:block;height:100%;background:var(--red)}
+#ban{position:absolute;left:0;right:0;top:25%;text-align:center;background:var(--red);color:#fff6e4;font-size:24px;padding:8px;border-block:2px solid var(--ink)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(20px + var(--t)) calc(18px + var(--r)) calc(18px + var(--b)) calc(18px + var(--l));background:#12202499;overflow-y:auto;touch-action:pan-y}
+.scr>*{width:100%;max-width:400px;flex:none}
+.scr h2{margin:0;text-align:center;color:#fff6e4;font-size:30px;line-height:1.2;text-shadow:0 2px 0 var(--ink)}
+.sub{color:#fff6e4;text-align:center;margin:0;font-size:15px;text-shadow:0 1px 2px #000}
+#title{background:none;justify-content:flex-end}
+#title h1{position:absolute;width:auto;top:calc(var(--t) + 5%);left:calc(20px + var(--l));margin:0;font-size:min(56px,6.4vh);line-height:1.08;color:#fff6e4;text-shadow:3px 3px 0 var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#title .go{font-size:21px;min-height:60px}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chars button{padding:6px 4px;font-size:13px;line-height:1.35;background:#f3e7cdcc}
+.chars button[aria-pressed=true]{background:var(--gold)}
+.chars img{display:block;height:48px;margin:0 auto 2px}
+.card{display:grid;grid-template-columns:54px 1fr;gap:2px 12px;text-align:left;padding:12px;align-items:center;min-height:84px}
+.card img{width:54px;height:54px;grid-row:span 2}
+.card .n{font-size:18px;display:flex;justify-content:space-between;gap:8px;line-height:1.3}
+.card .n small{color:var(--red);font-size:14px;white-space:nowrap}
+.card .d{font-size:14px;line-height:1.45;font-weight:500}
+.card.ev{background:var(--gold)}.card.ev .n small{color:var(--ink)}
+.paper{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:12px 14px}
+.paper p{margin:0;display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.shop{display:grid;gap:8px}
+.shop button{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;align-items:center;padding:8px 14px}
+.shop small{font-weight:500;font-size:13px}.shop span{grid-row:1/3;grid-column:2;color:var(--red)}
+#off{min-height:1.5em;font-size:13px}
+@media(orientation:landscape) and (max-height:520px){#title h1{font-size:14vh}#title>*:not(h1){margin-left:auto;max-width:380px}#title{gap:6px}#cards{max-width:760px!important;display:grid!important;grid-template-columns:repeat(3,1fr)}.card{grid-template-columns:40px 1fr}.card img{width:40px;height:40px}.scr{justify-content:safe center}}
+@media(orientation:portrait) and (max-height:700px){#title h1{top:calc(var(--t) + 3%);font-size:5.8vh}}
+#title h1 span{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="xp"><i></i></div>
+  <div id="row"><span id="lv"></span><span id="time" class="m"></span><span id="kc"></span></div>
+  <div id="own"></div>
+  <button id="pause" aria-label="一時停止"></button>
+  <div id="ban" class="m" hidden></div>
+  <div id="boss" hidden><span class="m"></span><div><i></i></div></div>
+</div>
+<div id="title" class="scr" hidden>
+  <h1 aria-label="百鬼の夜明け"><span aria-hidden="true">百</span><span aria-hidden="true">鬼</span><span aria-hidden="true">の</span><span aria-hidden="true">夜</span><span aria-hidden="true">明</span><span aria-hidden="true">け</span></h1>
+  <div class="chars" id="chars"></div>
+  <p class="sub" id="cdesc"></p>
+  <button class="go m" id="start">夜に出る</button>
+  <button id="cont" hidden>続きから</button>
+  <div class="two"><button id="toshop">神社で強化</button><button id="snd"></button></div>
+  <p class="sub" id="off"></p>
+</div>
+<div id="level" class="scr" hidden>
+  <h2 id="lt"></h2>
+  <div id="cards" style="display:grid;gap:10px"></div>
+  <button id="reroll"></button>
+</div>
+<div id="paused" class="scr" hidden>
+  <h2>ひと休み</h2>
+  <div class="paper" id="pinfo"></div>
+  <button class="go" id="resume">再開する</button>
+  <div class="two"><button id="snd2"></button><button id="quit">あきらめる</button></div>
+</div>
+<div id="result" class="scr" hidden>
+  <h2 id="rt"></h2><p class="sub" id="rs"></p>
+  <div class="paper" id="rinfo"></div>
+  <button class="go" id="again">もう一度</button>
+  <button id="home">タイトルへ</button>
+</div>
+<div id="shop" class="scr" hidden>
+  <h2>神社</h2><p class="sub" id="coins"></p>
+  <div class="shop" id="shoplist"></div>
+  <button id="back">戻る</button>
+</div>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
