@@ -87,6 +87,10 @@ const SP={
   koma:sprite(32,32,g=>{circ(g,0,0,13,'#cf3b2a');circ(g,0,0,9,'#f0c25a',false);circ(g,0,0,5,'#2f6f8f');line(g,[[-12,0],[-6,0]],2);line(g,[[6,0],[12,0]],2)}),
   hanabi:sprite(22,22,g=>{circ(g,0,2,8,'#40364f');line(g,[[-7,2],[7,2]],2,'#cf3b2a');line(g,[[0,-6],[4,-10]],2,'#ffcf6a')}),
   fire:sprite(28,32,g=>{g.globalAlpha=.35;circ(g,0,2,13,'#57e0d8',false);g.globalAlpha=1;shp(g,'#57e0d8',()=>{g.moveTo(1,-14);g.quadraticCurveTo(11,-2,8,6);g.quadraticCurveTo(4,12,-2,11);g.quadraticCurveTo(-11,8,-8,0);g.quadraticCurveTo(-3,-4,1,-14)},false);ell(g,0,5,4,5,'#f0fffb',false)}),
+  crane:sprite(40,30,g=>{poly(g,'#fff6e4',[[-4,4],[-16,-4],[-5,-1]]);poly(g,'#fff6e4',[[3,3],[13,-8],[18,-6],[14,-4],[7,6]]);poly(g,'#f3c9c0',[[-5,4],[-2,-13],[6,4]]);poly(g,'#fff6e4',[[-5,4],[6,4],[0,11]]);line(g,[[14,-7],[18,-6]],2,'#cf3b2a')}),
+  nezu:sprite(26,26,g=>{for(let i=0;i<8;i++){const a=i/8*TAU;line(g,[[Math.cos(a)*7,Math.sin(a)*7],[Math.cos(a+.5)*12,Math.sin(a+.5)*12]],2.5,['#ffd25e','#ff6a4d'][i%2])}circ(g,0,0,6,'#cf3b2a');circ(g,0,0,2.5,'#ffd25e',false)}),
+  dseg:sprite(28,30,g=>{poly(g,'#1e7f96',[[-6,-7],[-1,-14],[4,-7]]);circ(g,0,0,9,'#3fc4cf');ell(g,0,4,6,3.5,'#d6fff6',false)}),
+  dhead:sprite(56,44,g=>{line(g,[[-6,-9],[-16,-19],[-22,-17]],3,'#f0c25a');line(g,[[2,-10],[-6,-20]],3,'#f0c25a');poly(g,'#1e7f96',[[-22,-6],[-10,-10],[-10,10],[-23,8],[-15,1]]);shp(g,'#3fc4cf',()=>{g.moveTo(-12,-9);g.quadraticCurveTo(2,-16,10,-6);g.lineTo(23,-4);g.quadraticCurveTo(26,1,22,4);g.lineTo(8,5);g.lineTo(18,10);g.quadraticCurveTo(2,16,-12,9);g.closePath()});poly(g,'#fffaf0',[[14,4],[18,4],[16,9]]);eye(g,4,-5,3.5,1);line(g,[[20,-4],[27,-10]],1.5,'#f0c25a')}),
   gem0:mag('#6fd0b4'),gem1:mag('#f0c25a',1.25),gem2:mag('#f0624a',1.55),
   coin:sprite(18,24,g=>{ell(g,0,0,6.5,9.5,'#f0c040');line(g,[[-3,-3],[3,-3]],1.5,'#96600f');line(g,[[-3,2],[3,2]],1.5,'#96600f')}),
   dango:sprite(16,36,g=>{line(g,[[0,-8],[0,16]],2,'#8a5a30');circ(g,0,-11,5,'#f29bb0');circ(g,0,-3,5,'#fff6e4');circ(g,0,5,5,'#8fbf62')}),
@@ -122,5 +126,25 @@ const ICN={
   dango:g=>{g.rotate(.5);g.drawImage(SP.dango.c,-9,-20,18,40)},
   coin:g=>g.drawImage(SP.coin.c,-15,-20,30,40)
 };
-const ICON={};
-for(const k in ICN)for(const ev of[0,1])ICON[k+(ev?'+':'')]=sprite(44,44,g=>{shp(g,ev?'#a82a1e':'#35585a',()=>g.rect(-20,-20,40,40));if(ev){for(let i=0;i<8;i++){const a=i/8*TAU;poly(g,'#e9b44c',[[0,0],[Math.cos(a)*19,Math.sin(a)*19],[Math.cos(a+.35)*19,Math.sin(a+.35)*19]],false)}}ICN[k](g)}).c.toDataURL();
+// 進化先のアイコン（0番は元の絵を使う）
+const EICN={
+  ofuda1:g=>{g.scale(1.15,1.15);g.drawImage(SP.crane.c,-20,-15,40,30)},
+  ofuda2:g=>{for(let i=0;i<10;i++){const a=i/10*TAU;line(g,[[Math.cos(a)*9,Math.sin(a)*9],[Math.cos(a)*18,Math.sin(a)*18]],3,'#ffd25e')}g.drawImage(SP.ofuda.c,-9,-16,18,32)},
+  onibi1:g=>g.drawImage(SP.dhead.c,-22,-17,44,35),
+  onibi2:g=>{for(let i=0;i<4;i++){g.rotate(TAU/4);g.drawImage(SP.fire.c,-1,-19,18,21)}},
+  hamaya1:g=>{for(const q of[[-12,-4],[0,4],[12,-6]]){g.save();g.translate(q[0],q[1]);g.rotate(1.8);g.drawImage(SP.arrow.c,-17,-5,34,10);g.restore()}},
+  hamaya2:g=>{g.rotate(-.8);g.drawImage(SP.arrow.c,-30,-16,60,32)},
+  shio1:g=>{for(let i=0;i<5;i++)ell(g,i%2*2-1,13-i*7,4+i*3.2,2+i*.8,null),line(g,[[-3-i*3,13-i*7],[3+i*3,13-i*7]],2.5,'#fffaf0')},
+  shio2:g=>{for(let i=0;i<6;i++){const a=i/6*TAU,c=Math.cos(a),s=Math.sin(a);line(g,[[0,0],[c*17,s*17]],3,'#dff8ff');line(g,[[c*10-s*5,s*10+c*5],[c*14,s*14]],2,'#dff8ff');line(g,[[c*10+s*5,s*10-c*5],[c*14,s*14]],2,'#dff8ff')}},
+  taiko1:g=>{line(g,[[-16,-14],[8,8]],4,'#e8d3a0');line(g,[[16,-14],[-8,8]],4,'#e8d3a0');ell(g,0,9,13,8,'#a5452a');ell(g,0,7,9,5,'#f5e3bd')},
+  taiko2:g=>{for(const q of[[-12,8],[0,17],[12,10]])poly(g,'#b9a98a',[[q[0]-7,14],[q[0]-1,14-q[1]*1.7],[q[0]+6,14]])},
+  kaminari1:g=>{for(const q of[[6,INK],[3,'#8fe0ff']])line(g,[[-16,-12],[-4,-2],[-9,4],[6,0],[2,10],[16,14]],q[0],q[1]);for(const q of[[-16,-12],[6,0],[16,14]])circ(g,q[0],q[1],3.5,'#ffd95a')},
+  kaminari2:g=>{g.fillStyle='#ffe27a';g.fillRect(-10,-20,20,32);g.fillStyle='#fffbe8';g.fillRect(-5,-20,10,32);ell(g,0,12,17,6,'#ffe27a');ell(g,0,12,8,3,'#fffbe8',false)},
+  koma1:g=>g.drawImage(SP.koma.c,-25,-25,50,50),
+  koma2:g=>{for(const q of[[-8,-7,24],[10,-8,16],[-7,11,16],[9,9,20]])g.drawImage(SP.koma.c,q[0]-q[2]/2,q[1]-q[2]/2,q[2],q[2])},
+  hanabi1:g=>{for(const q of[[0,-8,'#f0624a'],[-10,8,'#f0c25a'],[10,8,'#7be8cb']])for(let i=0;i<8;i++){const a=i/8*TAU;line(g,[[q[0]+Math.cos(a)*3,q[1]+Math.sin(a)*3],[q[0]+Math.cos(a)*8,q[1]+Math.sin(a)*8]],2,q[2])}},
+  hanabi2:g=>g.drawImage(SP.nezu.c,-19,-19,38,38)
+};
+const ICON={},tile=(k,f,bg,ray)=>ICON[k]=sprite(44,44,g=>{shp(g,bg,()=>g.rect(-20,-20,40,40));if(ray)for(let i=0;i<8;i++){const a=i/8*TAU;poly(g,ray,[[0,0],[Math.cos(a)*19,Math.sin(a)*19],[Math.cos(a+.35)*19,Math.sin(a+.35)*19]],false)}g.beginPath();g.rect(-19,-19,38,38);g.clip();f(g)}).c.toDataURL();
+for(const k in ICN)tile(k,ICN[k],'#35585a');
+for(const k of['ofuda','onibi','hamaya','shio','taiko','kaminari','koma','hanabi'])[['#a82a1e','#c9662f'],['#27457f','#3d68a8'],['#5d2f6e','#85509a']].forEach((c,i)=>tile(k+i,i?EICN[k+i]:ICN[k],c[0],c[1]));
