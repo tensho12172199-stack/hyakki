@@ -52,10 +52,28 @@ button:disabled{opacity:.5}
 #title h1{position:absolute;width:auto;top:calc(var(--t) + 5%);left:calc(20px + var(--l));margin:0;font-size:min(56px,6.4vh);line-height:1.08;color:#fff6e4;text-shadow:3px 3px 0 var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #title .go{font-size:21px;min-height:60px}
-.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.chars button{padding:6px 4px;font-size:13px;line-height:1.35;background:#f3e7cdcc}
-.chars button[aria-pressed=true]{background:var(--gold)}
-.chars img{display:block;height:48px;margin:0 auto 2px}
+.pickr button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;min-height:74px;line-height:1.25}
+.pickr img{width:48px;height:52px;object-fit:contain;flex:none}.pickr small,.pickr b,.pickr i{display:block}.pickr small{font-size:13px;font-weight:500}.pickr b{font-size:15px}.pickr i{font-style:normal;font-size:13px;color:var(--red)}
+.three{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.three button{padding:4px;min-height:54px;font-size:15px;line-height:1.25}.three small{display:block;font:500 13px/1.3 "Hiragino Sans",sans-serif}
+#togacha{background:#e7c9f0}#togacha.hot{background:var(--gold)}
+#gacha,#chars,#stages{justify-content:flex-start}
+#gacha{background:#1a1230d9}em{font-style:normal;background:var(--rc);color:#fff;border-radius:4px;padding:1px 7px;font-size:13px;margin-right:6px}
+#grate p{align-items:baseline;padding:8px 0;border-bottom:1px solid #1c1a2433;font-size:14px}#grate p.kk{border:0;display:block;font-size:13px;font-weight:500}
+#gbtns{display:grid;gap:10px}#gbtns small{display:block;font:500 13px/1.3 "Hiragino Sans",sans-serif}
+#gres{display:grid;gap:8px;min-height:330px;align-content:center}#gres.many{grid-template-columns:repeat(4,1fr)}#gres.one{justify-items:center}
+.pc,#charlist button{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--paper);border:3px solid var(--rc);border-radius:8px;padding:8px 2px 6px;line-height:1.3;font-size:13px;text-align:center}
+.pc em,#charlist em{position:absolute;top:-3px;left:-3px;margin:0}.pc img,#charlist img{height:58px;max-width:100%;object-fit:contain}.pc i,#charlist i{font-style:normal;font-size:13px;color:#6a5f55}.pc .nw{color:var(--red);font-weight:800}
+.pc{animation:pop .4s backwards cubic-bezier(.2,1.6,.5,1)}.pc.r2{background:#efdcf7}.pc.r3{background:linear-gradient(#fff3c4,#f2c14e);box-shadow:0 0 22px #ffd25e}
+#gres.one .pc{width:190px;font-size:18px;padding:16px}#gres.one .pc img{height:130px}#gres .sub{grid-column:1/-1}
+@keyframes pop{from{transform:scale(0) rotate(-20deg);opacity:0}}
+.omi{grid-column:1/-1;justify-self:center;border-radius:50%;padding:46px 56px}.omi.b2{background:radial-gradient(#b57be0,transparent 68%)}.omi.b3{background:radial-gradient(#ffe08a,transparent 70%)}
+.box{writing-mode:vertical-rl;background:var(--red);color:#fff6e4;border:3px solid var(--ink);border-radius:8px;padding:22px 20px;font-size:28px;height:170px;text-align:center;animation:shk .18s infinite alternate}
+@keyframes shk{from{transform:rotate(-9deg) translateY(4px)}to{transform:rotate(9deg) translateY(-6px)}}
+#cinfo{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center}#cinfo img{width:76px}#cinfo b{font-size:18px}#cinfo small{display:block;font-size:13px;font-weight:500}
+#charlist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#charlist button[aria-pressed=true]{background:var(--gold)}#charlist .no img{filter:brightness(0);opacity:.4}#charlist .no{opacity:.75}
+#stagelist{display:grid;gap:8px}#stagelist button{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;text-align:left;padding:8px 10px;background:linear-gradient(90deg,var(--sc) 84px,var(--paper) 84px);line-height:1.35}
+#stagelist img{width:66px;height:62px;object-fit:contain}#stagelist small{display:block;font-size:13px;font-weight:500}#stagelist b{font-size:18px}#stagelist .k{color:var(--red)}#stagelist button[aria-pressed=true]{outline:3px solid var(--gold)}#stagelist .no img{filter:brightness(0);opacity:.5}
+@media(prefers-reduced-motion:reduce){.pc,.box{animation:none}}
 .card{display:grid;grid-template-columns:54px 1fr;gap:2px 12px;text-align:left;padding:12px;align-items:center;min-height:84px}
 .card img{width:54px;height:54px;grid-row:span 2}
 .card .n{font-size:18px;display:flex;justify-content:space-between;gap:8px;line-height:1.3}
@@ -91,11 +109,10 @@ button:disabled{opacity:.5}
 </div>
 <div id="title" class="scr" hidden>
   <h1 aria-label="百鬼の夜明け"><span aria-hidden="true">百</span><span aria-hidden="true">鬼</span><span aria-hidden="true">の</span><span aria-hidden="true">夜</span><span aria-hidden="true">明</span><span aria-hidden="true">け</span></h1>
-  <div class="chars" id="chars"></div>
-  <p class="sub" id="cdesc"></p>
+  <div class="two pickr"><button id="tochars"></button><button id="tostage"></button></div>
   <button class="go m" id="start">夜に出る</button>
   <button id="cont" hidden>続きから</button>
-  <div class="two"><button id="toshop">神社で強化</button><button id="tobook">進化の書</button></div>
+  <div class="three"><button id="togacha" class="m"></button><button id="toshop">神社</button><button id="tobook">進化の書</button></div>
   <div class="foot"><p class="sub" id="off"></p><button id="snd"></button></div>
 </div>
 <div id="level" class="scr" hidden>
@@ -125,7 +142,21 @@ button:disabled{opacity:.5}
   <div id="booklist"></div>
   <button id="back2">戻る</button>
 </div>
+<div id="gacha" class="scr" hidden>
+  <h2>おみくじガチャ</h2><p class="sub" id="gcoins"></p>
+  <div id="gmain" class="paper"><div id="grate"></div></div>
+  <div id="gres" hidden></div>
+  <div id="gbtns"><button class="go m" id="g10"></button><button id="g1"></button><button id="back3">戻る</button></div>
+</div>
+<div id="chars" class="scr" hidden>
+  <h2>キャラ</h2><div class="paper" id="cinfo"></div>
+  <p class="sub" id="cnum"></p><div id="charlist"></div><button id="back4">決定</button>
+</div>
+<div id="stages" class="scr" hidden>
+  <h2>どの夜へ行く？</h2><div id="stagelist"></div><button id="back5">戻る</button>
+</div>
 <script src="art.js"></script>
+<script src="world.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
