@@ -302,7 +302,7 @@ function update(dt){
   if(G.over){G.ot-=dt;effects(dt);if(G.ot<=0)finish(G.over===2);return}
   G.t+=dt;let mx=stick.x,my=stick.y;
   if(!stick.on){mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}}
-  const m=Math.hypot(mx,my),sl=gim('ice')?1-Math.exp(-3.2*dt):1,mv=m>.08?p.spd:0;p.vx+=(mx*mv-p.vx)*sl;p.vy+=(my*mv-p.vy)*sl;p.x+=(p.vx+wind())*dt;p.y+=p.vy*dt;if(m>.08){p.fx=mx/m;p.fy=my/m;if(Math.abs(mx)>.1)p.face=mx>0?1:-1;p.walk+=dt*m}else p.walk=0;
+  const m=Math.hypot(mx,my),sl=gim('ice')?1-Math.exp(-9*dt):1,mv=m>.08?p.spd:0;p.vx+=(mx*mv-p.vx)*sl;p.vy+=(my*mv-p.vy)*sl;p.x+=(p.vx+wind())*dt;p.y+=p.vy*dt;if(m>.08){p.fx=mx/m;p.fy=my/m;if(Math.abs(mx)>.1)p.face=mx>0?1:-1;p.walk+=dt*m}else p.walk=0;
   if(p.inv>0)p.inv-=dt;if(p.reg)p.hp=Math.min(p.max,p.hp+p.reg*dt);
   spawner(dt);regrid();weapons(dt);enemies(dt);
   beams(dt);
