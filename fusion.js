@@ -12,7 +12,7 @@ Object.assign(SP,{
 const FP=()=>G.p, scr=()=>[VW/2,VH/2];
 const ready=(e,k,gap)=>{if(e[k]>G.t)return false;e[k]=G.t+gap;return true}; // 同じ技が同じ敵に当たる間隔
 const fdmg=f=>{const o=G.p.fu[f.id];return o?f.dmg*1.6*o.m*(1+.25*(o.l-1)):0};
-const fh=(e,d,x,y)=>hit(e,d*(e.d.boss?2.2:1),x,y); // 合体技はボスによく効く
+const fh=(e,d,x,y)=>hit(e,d*(e.d.boss?1.7:1),x,y); // 合体技はボスによく効く
 const fo=o=>G.fo.push(o);
 function target(){const s=onScreen();return s.length?pick(s):{x:FP().x+rnd(-120,120),y:FP().y+rnd(-200,200)}}
 function zap(x1,y1,x2,y2,n=6,w=18){for(const[lw,c]of[[7,'#57c8ff'],[2.5,'#fff']]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(x1,y1);const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1;for(let i=1;i<n;i++){const o=Math.sin(Math.floor(G.t*24)*3.7+i*2.3+x1*.01)*w;g.lineTo(x1+dx*i/n-dy/l*o,y1+dy*i/n+dx/l*o)}g.lineTo(x2,y2);g.stroke()}}
