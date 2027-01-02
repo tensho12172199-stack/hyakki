@@ -8,7 +8,7 @@ const MAXW=5, MAXP=5;
 
 /* ---------- セーブ（この端末の中だけ） ---------- */
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const save=Object.assign({coins:0,up:{},chars:['kozo'],char:'kozo',best:0,wins:0,mute:false,seen:{},star:{},pity:0,free:10,stage:0,clear:0,bestS:{}},store.get('hyakki1')||{});
+const save=Object.assign({coins:0,up:{},chars:['kozo'],char:'kozo',best:0,wins:0,mute:false,seen:{},star:{},pity:0,free:10,stage:0,clear:0,bestS:{},fus:[]},store.get('hyakki1')||{});
 if(save.wins&&!save.clear)save.clear=1; // ステージ追加前にクリア済みの人
 const persist=()=>store.set('hyakki1',save);
 
@@ -125,8 +125,8 @@ let G=null,state='title',clock=0;
 const needXp=l=>Math.round(5+(l-1)*5+Math.max(0,l-12)*6+Math.max(0,l-24)*12);
 function newGame(run){
   const ch=run?run.p.char:save.char,c=CHARS[ch],u=save.up;
-  const p={char:ch,x:0,y:0,fx:1,fy:0,face:1,hp:0,xp:0,lv:1,w:{[c.w]:c.lv||1},ev:{},ps:{},rr:1+(u.rr||0),rev:(u.rev||0)+(c.rev||0),vx:0,vy:0,inv:0,walk:0};
-  G={t:0,st:run?run.st||0:save.stage,hz:[],gt2:6,p,q:[],dr:null,combo:0,ct:0,best:0,call:null,ult:0,uses:0,slow:0,gp:0,white:0,en:[],bu:[],eb:[],it:[],fx:[],tx:[],kills:0,coins:0,pend:0,chest:0,bi:0,sp:0,ev:45,evn:0,cd:{},boss:null,shake:0,pulse:0,id:0,over:0};
+  const p={char:ch,x:0,y:0,fx:1,fy:0,face:1,hp:0,xp:0,lv:1,w:{[c.w]:c.lv||1},ev:{},fu:{},ps:{},rr:1+(u.rr||0),rev:(u.rev||0)+(c.rev||0),vx:0,vy:0,inv:0,walk:0};
+  G={t:0,fo:[],st:run?run.st||0:save.stage,hz:[],gt2:6,p,q:[],dr:null,combo:0,ct:0,best:0,call:null,ult:0,uses:0,slow:0,gp:0,white:0,en:[],bu:[],eb:[],it:[],fx:[],tx:[],kills:0,coins:0,pend:0,chest:0,bi:0,sp:0,ev:45,evn:0,cd:{},boss:null,shake:0,pulse:0,id:0,over:0};
   recalc();p.hp=p.max;
   if(run){Object.assign(p,run.p);p.x=p.y=0;p.inv=2;for(const k of['t','kills','coins','pend','chest','bi','ev','evn','ult','uses','best'])G[k]=run[k]||0;recalc()}
   resetStick();setState('play');own();
@@ -193,7 +193,7 @@ function enemies(dt){
     if(e.par){vx=e.par[0]/125;vy=e.par[1]/125;s=125;if((e.life-=dt)<0){e.par=null}}
     else if(d>far&&!e.d.boss){const a=Math.atan2(p.fy,p.fx)+rnd(-1.2,1.2);e.x=p.x+Math.cos(a)*(far-90);e.y=p.y+Math.sin(a)*(far-90);continue}
     if(e.d.hop)s*=.35+1.5*Math.max(0,Math.sin(e.ph*6));
-    if(e.d.shoot){if(d<170)s*=-.5;else if(d<215)s=0;if((e.st-=dt)<0&&d<330){e.st=3.4;shoot(e.x,e.y,Math.atan2(dy,dx))}}
+    if(e.d.shoot){if(d<170)s*=-.5;else if(d<215)s=0;if(Math.abs(e.kx)+Math.abs(e.ky)>60)e.st=Math.max(e.st,.8);if((e.st-=dt)<0&&d<330){e.st=3.4;shoot(e.x,e.y,Math.atan2(dy,dx))}}
     if(e.d.boss)s=bossAI(e,dt,d,dx,dy,s);if(e.dash){vx=e.dx;vy=e.dy;s=330}
     if(e.slow>0){e.slow-=dt;if(!e.d.boss)s*=.62}
     e.x+=(vx*s+e.kx)*dt;e.y+=(vy*s+e.ky)*dt;const f=Math.exp(-7*dt);e.kx*=f;e.ky*=f;e.dirx=vx;
@@ -251,7 +251,7 @@ const FIRE={
   hanabi(){const s=onScreen();if(!s.length)return false;for(let i=0;i<stat('hanabi','cnt');i++){const e=pick(s);G.bu.push({k:'hanabi',x:G.p.x,y:G.p.y,sx:G.p.x,sy:G.p.y,ex:e.x,ey:e.y,t:.6,r:stat('hanabi','r')*G.p.area,d:stat('hanabi','dmg')})}}
 };
 function weapons(dt){
-  const p=G.p;
+  const p=G.p;fusions(dt);
   for(const w in p.w){
     const v=evo(w);if(w==='onibi'&&v===1){dragon(dt);continue}
     if(w==='onibi'){const c=stat(w,'cnt'),R=stat(w,'r')*p.area;for(let i=0;i<c;i++){const a=G.t*2.9+i/c*TAU,x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R;near(x,y,13*p.area,(e,dx,dy)=>{if(e.o<G.t){e.o=G.t+.38;const q=Math.hypot(e.x-p.x,e.y-p.y)||1;hit(e,stat(w,'dmg'),(e.x-p.x)/q*110,(e.y-p.y)/q*110)}})}if(v<2)continue}
@@ -317,11 +317,12 @@ function finish(w){
 
 /* ---------- 強化の選択 ---------- */
 let cards=[],openAt=0;
-function options(){const p=G.p,a=[],nw=Object.keys(p.w).length,np=Object.keys(p.ps).length;
+function options(){const p=G.p,a=[],nw=Object.keys(p.w).length+Object.keys(p.fu).length,np=Object.keys(p.ps).length;
   const ev=Object.keys(p.w).filter(w=>p.w[w]===6).flatMap(w=>W[w].evo.map((e,i)=>({t:'w',k:w,ev:i+1,ok:p.ps[e.need]})).filter(o=>o.ok));
   for(const w in W){const l=p.w[w]||0;if(l?l!==6&&l<TOP:nw<MAXW)a.push({t:'w',k:w,top:l===MAXL,q:l===MAXL?2:l?1.5:nw<3?1.4:1})}
   for(const s in PS){const l=p.ps[s]||0;if(l?l<PMAX:np<MAXP)a.push({t:'p',k:s,q:Object.keys(p.w).some(w=>p.w[w]<7&&W[w].evo.some(e=>e.need===s))?1.2:.8})}
-  const r=ev.slice(0,3);while(r.length<3&&a.length){let s=a.reduce((x,o)=>x+o.q,0),q=rnd(s),i=0;while(i<a.length-1&&(q-=a[i].q)>0)i++;r.push(a.splice(i,1)[0])}
+  for(const k in p.fu)if(p.fu[k].l<FMAX)a.push({t:'f',k,q:1.5});
+  const r=ev.slice(0,3);for(const f of fusable().sort(()=>Math.random()-.5).slice(0,2))if(r.length<3)r.push({t:'f',k:f.id,fus:1});while(r.length<3&&a.length){let s=a.reduce((x,o)=>x+o.q,0),q=rnd(s),i=0;while(i<a.length-1&&(q-=a[i].q)>0)i++;r.push(a.splice(i,1)[0])}
   if(!r.length)r.push({t:'x',k:'dango'},{t:'x',k:'coin'});return r}
 // 覚醒で威力のほかに伸びるもの
 const AWAKE={onibi0:'火の数と輪の大きさも増す',onibi1:'龍が長く大きくなる',onibi2:'火の数と輪の大きさが増し、炎も早く飛ぶ',shio0:'輪も大きく広がる'};
@@ -329,27 +330,30 @@ for(const w in W)W[w].evo.forEach((e,i)=>{AWAKE[w+i]??=[(e.cnt||W[w].cnt)&&!(w==
 function describe(o){const p=G.p;
   if(o.t==='x')return o.k==='dango'?['お団子','','体力を40回復する']:['小判','','小判を30枚もらう'];
   if(o.t==='p'){const l=p.ps[o.k]||0,f=Object.keys(p.w).filter(w=>p.w[w]<7).flatMap(w=>W[w].evo.filter(e=>e.need===o.k).map(e=>e.n));return[PS[o.k].n,l?'Lv '+(l+1):'新しいお守り',PS[o.k].d+(f.length&&!l?`<br>進化：${f.slice(0,3).join('、')}`:'')]}
-  const d=W[o.k],l=p.w[o.k]||0;if(!l)return[d.n,'新しい武器',`${d.d}。進化の鍵は${d.evo.map(e=>PS[e.need].n).join('、')}`];
+  if(o.t==='f'){const f=FUS.find(f=>f.id===o.k);return o.fus?[f.n,'合体技',`${W[f.a].evo[evo(f.a)].n}＋${W[f.b].evo[evo(f.b)].n}。${f.d}。武器の枠が1つ空く`]:[f.n,'Lv '+(p.fu[o.k].l+1),'威力が25%上がる']}
+  const d=W[o.k],l=p.w[o.k]||0;if(!l){const m=FUS.filter(f=>!p.fu[f.id]&&(f.a===o.k&&p.w[f.b]||f.b===o.k&&p.w[f.a])).map(f=>W[f.a===o.k?f.b:f.a].n);return[d.n,'新しい武器',`${d.d}。進化の鍵は${d.evo.map(e=>PS[e.need].n).join('、')}${m.length?`<br>合体の相手：${m.join('、')}`:''}`]}
   if(o.ev){const e=d.evo[o.ev-1];return[e.n,d.n+'から進化',e.d]}
   if(o.top)return[d.evo[evo(o.k)].n,'覚醒','極みを超えた最後の段階。威力が1.5倍になり、'+AWAKE[o.k+evo(o.k)]];
   if(l>6)return[d.evo[evo(o.k)].n,'極み '+(l-6)+(l===9?'（最大）':''),'威力がさらに20%上がる'];
   return[d.n,'Lv '+(l+1),Object.keys(LBL).filter(k=>d[k]&&d[k][l]!==d[k][l-1]).map(k=>`${LBL[k]} ${d[k][l-1]}→${d[k][l]}`).join('、')]}
 const icon=(k,l)=>ICON[k+(l>6?G.p.ev[k]||0:'')];
-function openLevel(){const p=G.p;cards=options();const ev=cards.some(o=>o.ev);openAt=performance.now();sfx('lv');const ch=!G.pend;$('lt').textContent=ev?'進化の時が来た':cards.some(o=>o.top)?'覚醒の時が来た':ch?'宝箱を開けた！':'レベル '+(G.p.lv-G.pend+1);
-  $('cards').innerHTML=cards.map((o,i)=>{const d=describe(o);return`<button class="card ${o.ev||o.top?'ev':''}" data-i="${i}"><img alt="" src="${o.ev?ICON[o.k+(o.ev-1)]:o.t==='w'?icon(o.k,p.w[o.k]||0):ICON[o.k]}"><span class="n m">${d[0]}<small>${d[1]}</small></span><span class="d">${d[2]}</span></button>`}).join('');
+function openLevel(){const p=G.p;cards=options();const ev=cards.some(o=>o.ev);openAt=performance.now();sfx('lv');const ch=!G.pend;$('lt').textContent=cards.some(o=>o.fus)&&!ev?'合体の時が来た':ev?'進化の時が来た':cards.some(o=>o.top)?'覚醒の時が来た':ch?'宝箱を開けた！':'レベル '+(G.p.lv-G.pend+1);
+  $('cards').innerHTML=cards.map((o,i)=>{const d=describe(o);return`<button class="card ${o.fus?'fus':o.ev||o.top?'ev':''}" data-i="${i}"><img alt="" src="${o.ev?ICON[o.k+(o.ev-1)]:o.t==='w'?icon(o.k,p.w[o.k]||0):ICON[o.k]}"><span class="n m">${d[0]}<small>${d[1]}</small></span><span class="d">${d[2]}</span></button>`}).join('');
   $('reroll').hidden=!G.p.rr;$('reroll').textContent=`引き直す（あと${G.p.rr}回）`;setState('level')}
 function choose(i){const o=cards[i],p=G.p;if(!o||state!=='level')return;
-  if(o.t==='w'){p.w[o.k]=(p.w[o.k]||0)+1;if(o.ev||o.top){if(o.ev){p.ev[o.k]=o.ev-1;(save.seen[o.k]=save.seen[o.k]||[])[o.ev-1]=1;persist()}G.cd[o.k]=.3;G.slow=.5;G.white=.2;G.shake=.3;G.fx.push({k:'ring',x:p.x,y:p.y,r:260,t:.8,m:.8,col:'#ffd25e'});for(const e of G.en)if(!e.dead){const q=Math.hypot(e.x-p.x,e.y-p.y)||1;if(q<260)hit(e,60,(e.x-p.x)/q*600,(e.y-p.y)/q*600)}burst(p.x,p.y,50,'#ffd25e',240);sfx('win')}}else if(o.t==='p')p.ps[o.k]=(p.ps[o.k]||0)+1;else if(o.k==='dango')p.hp=Math.min(p.max,p.hp+40);else G.coins+=30;
+  if(o.t==='f'){const f=FUS.find(f=>f.id===o.k);if(o.fus){fuse(f);G.slow=.9;G.white=.35;G.shake=.5;shout(f.n+'！');for(let i=0;i<3;i++)G.fx.push({k:'ring',x:p.x,y:p.y,r:200+i*120,t:.8+i*.15,m:.8+i*.15,col:'#ffd25e'});burst(p.x,p.y,70,'#ffd25e',300);for(const e of onScreen())hit(e,150,(e.x-p.x)*3,(e.y-p.y)*3);sfx('win');sfx('boom')}else p.fu[o.k].l++}
+  else if(o.t==='w'){p.w[o.k]=(p.w[o.k]||0)+1;if(o.ev||o.top){if(o.ev){p.ev[o.k]=o.ev-1;(save.seen[o.k]=save.seen[o.k]||[])[o.ev-1]=1;persist()}G.cd[o.k]=.3;G.slow=.5;G.white=.2;G.shake=.3;G.fx.push({k:'ring',x:p.x,y:p.y,r:260,t:.8,m:.8,col:'#ffd25e'});for(const e of G.en)if(!e.dead){const q=Math.hypot(e.x-p.x,e.y-p.y)||1;if(q<260)hit(e,60,(e.x-p.x)/q*600,(e.y-p.y)/q*600)}burst(p.x,p.y,50,'#ffd25e',240);sfx('win')}}else if(o.t==='p')p.ps[o.k]=(p.ps[o.k]||0)+1;else if(o.k==='dango')p.hp=Math.min(p.max,p.hp+40);else G.coins+=30;
   recalc();own();sfx('pick');if(o.ev)banner(W[o.k].evo[o.ev-1].n+' に進化！');if(o.top)banner(W[o.k].evo[evo(o.k)].n+' 覚醒！');if(G.pend)G.pend--;else G.chest--;p.inv=Math.max(p.inv,.6);if(G.pend||G.chest)openLevel();else setState('play')}
 $('cards').onclick=e=>{const b=e.target.closest('button');if(b&&performance.now()-openAt>350)choose(+b.dataset.i)}; // 誤タップ防止に少し待つ
 $('reroll').onclick=()=>{if(G.p.rr>0&&performance.now()-openAt>350){G.p.rr--;openLevel()}};
 
 /* ---------- 画面の切り替え ---------- */
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-function setState(s){state=s;for(const i of['title','level','paused','result','shop','book','gacha','chars','stages'])$(i).hidden=i!==s;$('hud').hidden=!['play','level','paused'].includes(s);if(s==='title')drawTitle();if(s==='shop')drawShop();if(s==='book')drawBook();if(s==='gacha')drawGacha();if(s==='chars')drawChars();if(s==='stages')drawStages();if(s==='paused'){saveRun();$('pinfo').innerHTML=Object.keys(G.p.w).map(w=>{const l=G.p.w[w],d=W[w];return`<p><b>${l>6?d.evo[evo(w)].n:d.n}　${l>6?(l>=TOP?'覚醒':l>=MAXL?'極み（次は覚醒）':l>7?'極み '+(l-7):'進化済み'):'Lv '+l}</b></p>`+(l>6?'':`<p class="ev3">${d.evo.map(e=>`<span class="${G.p.ps[e.need]?'on':''}">${PS[e.need].n}：${e.n}</span>`).join('')}</p>`)}).join('')}hud()}
+function setState(s){state=s;for(const i of['title','level','paused','result','shop','book','gacha','chars','stages'])$(i).hidden=i!==s;$('hud').hidden=!['play','level','paused'].includes(s);if(s==='title')drawTitle();if(s==='shop')drawShop();if(s==='book')drawBook();if(s==='gacha')drawGacha();if(s==='chars')drawChars();if(s==='stages')drawStages();if(s==='paused'){saveRun();$('pinfo').innerHTML=Object.keys(G.p.w).map(w=>{const l=G.p.w[w],d=W[w];return`<p><b>${l>6?d.evo[evo(w)].n:d.n}　${l>6?(l>=TOP?'覚醒':l>=MAXL?'極み（次は覚醒）':l>7?'極み '+(l-7):'進化済み'):'Lv '+l}</b></p>`+(l>6?'':`<p class="ev3">${d.evo.map(e=>`<span class="${G.p.ps[e.need]?'on':''}">${PS[e.need].n}：${e.n}</span>`).join('')}</p>`)}).join('')+Object.keys(G.p.fu).map(k=>`<p><b>${FUS.find(f=>f.id===k).n}　合体技 Lv ${G.p.fu[k].l}</b></p>`).join('')+(h=>h&&`<p class="ev3"><span><b>合体できる組み合わせ（両方を進化させる）</b></span>${h}</p>`)(FUS.filter(f=>!G.p.fu[f.id]&&G.p.w[f.a]&&G.p.w[f.b]).map(f=>`<span class="${G.p.w[f.a]>6&&G.p.w[f.b]>6?'on':''}">${W[f.a].n}＋${W[f.b].n}</span>`).join(''))}hud()}
 function banner(t){$('ban').textContent=t;$('ban').hidden=false;G.ban=2.2}
-function own(){const p=G.p,f=(s,t)=>`<div><img alt="" src="${s}"><b>${t}</b></div>`;const w=Object.keys(p.w),s=Object.keys(p.ps);$('own').innerHTML=w.map(k=>{const l=p.w[k];return f(icon(k,l),l>=TOP?'覚':l>=MAXL?'極':l>7?'+'+(l-7):l>6?'':l)}).join('')+'<div></div>'.repeat(5-w.length)+s.map(k=>f(ICON[k],p.ps[k]>=PMAX?'極':p.ps[k])).join('')}
-function drawBook(){let n=0;const h=Object.keys(W).map(w=>{const d=W[w];return`<div class="paper"><h3 class="m"><img alt="" src="${ICON[w]}">${d.n}</h3>${d.evo.map((e,i)=>{const s=(save.seen[w]||[])[i];n+=s?1:0;return`<div class="row ${s?'':'no'}"><img alt="" src="${ICON[w+i]}"><div><b class="m">${s?e.n:'まだ見ぬ進化'}</b><small>${s?e.d:'まだ選んだことがない'}</small><small class="k">鍵：${PS[e.need].n}</small></div></div>`}).join('')}</div>`}).join('');$('found').textContent=`見つけた進化 ${n}/24　武器をLv 6にして、鍵のお守りを持つと進化できる`;$('booklist').innerHTML=h}
+function own(){const p=G.p,f=(s,t)=>`<div><img alt="" src="${s}"><b>${t}</b></div>`;const w=Object.keys(p.w),s=Object.keys(p.ps);$('own').innerHTML=w.map(k=>{const l=p.w[k];return f(icon(k,l),l>=TOP?'覚':l>=MAXL?'極':l>7?'+'+(l-7):l>6?'':l)}).concat(Object.keys(p.fu).map(k=>f(ICON[k],p.fu[k].l>=FMAX?'極':p.fu[k].l))).join('')+'<div></div>'.repeat(Math.max(0,5-w.length-Object.keys(p.fu).length))+s.map(k=>f(ICON[k],p.ps[k]>=PMAX?'極':p.ps[k])).join('')}
+function drawBook(){let n=0;const h=Object.keys(W).map(w=>{const d=W[w];return`<div class="paper"><h3 class="m"><img alt="" src="${ICON[w]}">${d.n}</h3>${d.evo.map((e,i)=>{const s=(save.seen[w]||[])[i];n+=s?1:0;return`<div class="row ${s?'':'no'}"><img alt="" src="${ICON[w+i]}"><div><b class="m">${s?e.n:'まだ見ぬ進化'}</b><small>${s?e.d:'まだ選んだことがない'}</small><small class="k">鍵：${PS[e.need].n}</small></div></div>`}).join('')}</div>`}).join('');let m=0;const x=FUS.map((f,i)=>{const s=save.fus[i];m+=s?1:0;return`<div class="row ${s?'':'no'}"><img alt="" src="${ICON[f.id]}"><div><b class="m">${s?f.n:'まだ見ぬ合体技'}</b><small>${s?f.d:'まだ使ったことがない'}</small><small class="k">${W[f.a].n}＋${W[f.b].n}</small></div></div>`}).join('');
+  $('found').innerHTML=`進化 ${n}/24　合体技 ${m}/12<br>武器をLv 6にして、鍵のお守りを持つと進化できる`;$('booklist').innerHTML=`<div class="paper"><h3 class="m">合体技</h3><small>進化した武器2つがそろうと、レベルアップのときに合体できる</small>${x}</div>`+h}
 function hud(){if(!G||$('hud').hidden)return;const p=G.p;$('xp').firstElementChild.style.width=Math.min(100,p.xp/needXp(p.lv)*100)+'%';$('lv').textContent='Lv '+p.lv;$('tl').hidden=G.t>=NIGHT;$('time').textContent=G.t<NIGHT?mmss(Math.ceil(NIGHT-G.t)):'決戦';$('kc').textContent='討伐 '+G.kills;
   const u=G.ult/ultNeed();$('ult').style.setProperty('--u',Math.floor(u*100)+'%');$('ult').classList.toggle('full',u>=1);$('ult').setAttribute('aria-label',u>=1?'奥義を放つ':'奥義 '+Math.floor(u*100)+'%');
   const b=G.boss;$('boss').hidden=!b;if(b){$('boss').firstElementChild.textContent=b.d.n;$('boss').querySelector('i').style.width=Math.max(0,b.hp/b.max*100)+'%'}}
@@ -466,6 +470,7 @@ function render(){
     else if(b.k==='torn'){g.lineWidth=3;for(let i=0;i<7;i++){const y=b.y+18-i*13,w=b.r*(.25+i*.125);g.strokeStyle=`rgba(255,250,235,${.85-i*.07})`;g.beginPath();g.ellipse(b.x+Math.sin(G.t*9+i*.8)*5,y,w,w*.3,0,G.t*13+i,G.t*13+i+4.6);g.stroke()}}
     else if(b.k==='nezu')put(SP.nezu,b.x,b.y,{rot:G.t*25});else if(b.k==='sfire')put(SP.fire,b.x,b.y,{k:p.area*1.1,rot:Math.atan2(b.vy,b.vx)-Math.PI/2});
     else if(b.k==='crane')put(SP.crane,b.x,b.y,{sx:b.vx<0?-1:1,sy:1+.25*Math.sin(G.t*22+b.r),k:p.area*1.15});else if(b.k==='hanabi')put(SP.hanabi,b.x,b.y-b.z,{rot:G.t*9});else put(SP[b.k],b.x,b.y,{rot:Math.atan2(b.vy,b.vx)+(b.k==='ofuda'?Math.PI/2:0),k:G.p.area*(b.s||1)})}
+  for(const o of G.fo)o.r(o);g.globalAlpha=1;
   for(const f of G.fx){if(f.k==='p'||f.k==='fly'||f.k==='hit')continue;const q=f.t/f.m;g.globalAlpha=clamp(q*1.6,0,1);
     if(f.k==='wave'||f.k==='ring'){g.strokeStyle=f.col;for(const[w,o]of[[7,0],[3,14]]){g.lineWidth=w*q+1;g.beginPath();g.arc(f.x,f.y,Math.max(1,f.r*(1-q)-o),0,TAU);g.stroke()}}
     else if(f.k==='bolt'){g.fillStyle='rgba(255,240,160,.4)';g.beginPath();g.ellipse(f.x,f.y,f.r,f.r*.6,0,0,TAU);g.fill();for(const[w,c]of[[8,'#ffc940'],[3,'#fffbe8']]){g.strokeStyle=c;g.lineWidth=w*q+1;g.lineJoin='miter';g.beginPath();g.moveTo(f.x+30,f.y-340);for(let i=1;i<7;i++)g.lineTo(f.x+Math.sin(f.s+i*2.4)*24*(1-i/7),f.y-340+i*49);g.lineTo(f.x,f.y);g.stroke()}}
