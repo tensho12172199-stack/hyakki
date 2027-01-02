@@ -1,7 +1,7 @@
 'use strict';
 /* ========== 追加キャラ・敵・ボス・景色の絵 ========== */
 // 人の姿の下地。o: c 着物, c2 帯, h 髪, s 肌, back/top/hand は追加で描く関数
-const hero=o=>sprite(52,54,g=>{
+const hero=o=>sprite(56,64,g=>{
   const s=o.s||'#f9dcb8';o.back&&o.back(g);line(g,[[-5,13],[-5,20]],4);line(g,[[5,13],[5,20]],4);
   poly(g,o.c,[[-7,-2],[7,-2],[11,15],[-11,15]]);line(g,[[-4,-1],[0,5],[4,-1]],2,o.l||'#fff6e4');line(g,[[-9,8],[9,8]],3.5,o.c2||INK);
   o.hand?o.hand(g):lantern(g,15,8,.65);circ(g,0,-10,10,s);

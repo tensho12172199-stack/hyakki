@@ -31,7 +31,8 @@ const FUS=[
  {a:'ofuda',b:'shio',n:'白き百鬼夜行',d:'清められた妖怪たちが味方になり、群れをなして駆け抜ける',dmg:112,cd:3.6,fire(f){const p=FP(),s=f.dir=-(f.dir||1),y0=clamp(target().y-p.y,-VH*.3,VH*.3),K=['hito','kasa','kitsu','chin','gaiko','kappa','funa','nuri'];for(let i=0;i<30;i++){const k=pick(K),y=y0+((i*7)%10-4.5)*26;fo({x:p.x-s*(VW/2+40+i*19),y:p.y+y,t:(VW+140+i*19)/400,u(o,dt){o.x+=s*400*dt;near(o.x,o.y,21*p.area,e=>{if(ready(e,'z10',.25))fh(e,fdmg(f),s*230,0)})},r(o){if(Math.abs(o.x-p.x)>VW/2+40)return;const q=SP[k];g.save();g.translate(o.x,o.y-Math.abs(Math.sin(G.t*12+i))*8);g.scale(s*1.1,1.1);g.drawImage(q.c,-q.w/2,-q.h/2,q.w,q.h);g.globalAlpha=.6;g.drawImage(q.f,-q.w/2,-q.h/2,q.w,q.h);g.restore()}})}sfx('boss',0)}},
  {a:'hamaya',b:'taiko',n:'破軍の太刀',d:'巨大な斬撃が三度、画面の端から端までを断つ',dmg:205,cd:1.9,fire(f){const p=FP();for(let i=0;i<3;i++)later(i*.14,()=>{const q=target(),a=rnd(TAU),c=Math.cos(a),s=Math.sin(a),A={x:q.x-c*900,y:q.y-s*900},B={x:q.x+c*900,y:q.y+s*900};for(const e of onScreen())if(lineDist(e,A,B)<32*p.area+e.r)fh(e,fdmg(f),-s*260,c*260);G.shake=Math.max(G.shake,.15);sfx('bolt',.05);fo({t:.32,u(){},r(o){const k=o.t/.32;g.fillStyle='#eaf7ff';g.beginPath();g.moveTo(A.x,A.y);g.quadraticCurveTo(q.x-s*42*k*p.area,q.y+c*42*k*p.area,B.x,B.y);g.quadraticCurveTo(q.x+s*26*k,q.y-c*26*k,A.x,A.y);g.fill()}})})}}
 ];
-FUS.forEach((f,i)=>{f.id='f'+i;tile(f.id,g=>{for(const[k,x,y]of[[f.a,-8,-8],[f.b,8,8]]){g.save();g.translate(x,y);g.scale(.62,.62);ICN[k](g);g.restore()}},'#1d1838','#e9b44c')});
+const fuseIcon=f=>tile(f.id,g=>{for(const[k,x,y]of[[f.a,-8,-8],[f.b,8,8]]){g.save();g.translate(x,y);g.scale(.62,.62);ICN[k](g);g.restore()}},'#1d1838','#e9b44c');
+FUS.forEach((f,i)=>{f.id='f'+i;fuseIcon(f)});
 const FMAX=5;
 const fusable=()=>FUS.filter(f=>!G.p.fu[f.id]&&G.p.w[f.a]>6&&G.p.w[f.b]>6);
 function fuse(f){const p=G.p,m=w=>{const l=p.w[w];return(1+.2*(Math.min(l,MAXL)-7))*(l>=TOP?1.5:1)};

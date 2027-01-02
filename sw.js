@@ -1,5 +1,5 @@
 // 一度開けば、以降は通信なしで動く。ファイルを変えたら V を上げる。
-const V='hyakki-v6',FILES=['./','art.js','world.js','fusion.js','game.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='hyakki-v7',FILES=['./','art.js','world.js','heroes.js','fusion.js','game.js','weapons2.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hyakki-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;

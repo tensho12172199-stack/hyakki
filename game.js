@@ -10,6 +10,7 @@ const MAXW=5, MAXP=5;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const save=Object.assign({coins:0,up:{},chars:['kozo'],char:'kozo',best:0,wins:0,mute:false,seen:{},star:{},pity:0,free:10,stage:0,clear:0,bestS:{},fus:[]},store.get('hyakki1')||{});
 if(save.wins&&!save.clear)save.clear=1; // ステージ追加前にクリア済みの人
+if(!save.g30){save.free=10;save.g30=1} // 30人に増えた記念の無料10連（一度だけ）
 const persist=()=>store.set('hyakki1',save);
 
 /* ---------- データ ---------- */
@@ -127,7 +128,7 @@ let G=null,state='title',clock=0;
 const needXp=l=>Math.round(5+(l-1)*5+Math.max(0,l-12)*6+Math.max(0,l-24)*12);
 function newGame(run){
   const ch=run?run.p.char:save.char,c=CHARS[ch],u=save.up;
-  const p={char:ch,x:0,y:0,fx:1,fy:0,face:1,hp:0,xp:0,lv:1,w:{[c.w]:c.lv||1},ev:{},fu:{},ps:{},rr:1+(u.rr||0),rev:(u.rev||0)+(c.rev||0),vx:0,vy:0,inv:0,walk:0};
+  const p={char:ch,x:0,y:0,fx:1,fy:0,face:1,hp:0,xp:0,lv:1,w:{[c.w]:c.lv||1,...c.w2},ev:{},fu:{},ps:{...c.ps},rr:1+(u.rr||0)+(c.rr||0),rev:(u.rev||0)+(c.rev||0),vx:0,vy:0,inv:0,walk:0};
   G={t:0,fo:[],bm:[],st:run?run.st||0:save.stage,hz:[],gt2:6,p,q:[],dr:null,combo:0,ct:0,best:0,call:null,ult:0,uses:0,slow:0,gp:0,white:0,en:[],bu:[],eb:[],it:[],fx:[],tx:[],kills:0,coins:0,pend:0,chest:0,bi:0,sp:0,ev:45,evn:0,cd:{},boss:null,shake:0,pulse:0,id:0,over:0};
   recalc();p.hp=p.max;
   if(run){Object.assign(p,run.p);p.x=p.y=0;p.inv=2;for(const k of['t','kills','coins','pend','chest','bi','ev','evn','ult','uses','best'])G[k]=run[k]||0;recalc()}
@@ -136,7 +137,7 @@ function newGame(run){
 }
 function recalc(){const p=G.p,c=CHARS[p.char],u=save.up,s=k=>p.ps[k]||0;
   const om=p.max||0;const sb=1+((save.star[p.char]||1)-1)*.06;p.atk=sb*c.atk*(1+(u.atk||0)*.05)*(1+s('fude')*.12);p.area=(c.area||1)*(1+s('senko')*.09);p.spd=118*c.spd*(1+(u.spd||0)*.03)*(1+s('geta')*.08);
-  p.max=Math.round(c.hp*sb)+(u.hp||0)*10+s('mamori')*20;if(om&&p.max>om)p.hp+=p.max-om;p.haste=(c.haste||1)*Math.pow(.93,s('sensu'));p.mag=52*(c.mag||1)*(1+s('neko')*.3);p.gold=S().coin*(1+(u.gold||0)*.15)*(1+s('neko')*.1);p.arm=s('kasa')*1.5;p.reg=(c.reg||0)+s('onigiri')*.4;p.xpm=1+(u.xp||0)*.06}
+  p.max=Math.round(c.hp*sb)+(u.hp||0)*10+s('mamori')*20;if(om&&p.max>om)p.hp+=p.max-om;p.haste=(c.haste||1)*Math.pow(.93,s('sensu'));p.mag=52*(c.mag||1)*(1+s('neko')*.3);p.gold=(c.gold||1)*S().coin*(1+(u.gold||0)*.15)*(1+s('neko')*.1);p.arm=(c.arm||0)+s('kasa')*1.5;p.reg=(c.reg||0)+s('onigiri')*.4;p.xpm=(c.xp||1)*(1+(u.xp||0)*.06)}
 function saveRun(){if(!G||G.over||!['play','level','paused'].includes(state))return;const o={p:G.p,st:G.st};for(const k of['t','kills','coins','pend','chest','bi','ev','evn','ult','uses','best'])o[k]=G[k];if(G.boss)o.bi=Math.max(0,G.bi-1);store.set('hyakki1run',o)}
 
 /* ---------- 敵 ---------- */
@@ -168,7 +169,7 @@ const CS=48;let grid=new Map();const key=(x,y)=>(Math.floor(x/CS)+5e4)*1e5+Math.
 function regrid(){grid.clear();for(const e of G.en){const k=key(e.x,e.y),a=grid.get(k);a?a.push(e):grid.set(k,[e])}}
 function near(x,y,r,f){const R=r+52;for(let i=Math.floor((x-R)/CS);i<=Math.floor((x+R)/CS);i++)for(let j=Math.floor((y-R)/CS);j<=Math.floor((y+R)/CS);j++){const a=grid.get((i+5e4)*1e5+j+5e4);if(a)for(const e of a){if(e.dead)continue;const q=r+e.r,dx=e.x-x,dy=e.y-y;if(dx*dx+dy*dy<q*q&&f(e,dx,dy)===false)return}}}
 function hit(e,d,kx=0,ky=0){
-  if(e.dead)return;const cr=Math.random()<.12+(CHARS[G.p.char].crit||0);d=d*G.p.atk*rnd(.9,1.1)*(cr?2.2:1);if(e.d.boss)d=Math.min(d,e.max*.04);e.hp-=d;e.fl=.09;if(!e.d.boss){const q=e.d.heavy?.2:1;e.kx+=kx*q;e.ky+=ky*q}
+  if(e.dead)return;const cr=Math.random()<.12+(CHARS[G.p.char].crit||0);d=d*G.p.atk*rnd(.9,1.1)*(cr?2.2:1);if(e.d.boss)d=Math.min(d*(CHARS[G.p.char].bs||1),e.max*.04);e.hp-=d;e.fl=.09;if(!e.d.boss){const q=e.d.heavy?.2:1;e.kx+=kx*q;e.ky+=ky*q}
   if(G.tx.length<36)G.tx.push({x:e.x+rnd(-6,6),y:e.y-e.r-4,v:Math.max(1,Math.round(d)),t:cr?.75:.55,cr});
   if(e.hp<=0)kill(e);else sfx('hit')}
 const CALLS={50:'お見事！',100:'百鬼斬り！',200:'疾風怒濤！',300:'鬼神のごとし！',500:'天下無双！',1000:'伝説の夜！'};
@@ -182,7 +183,7 @@ function ultimate(){if(!G||state!=='play'||G.over||G.ult<ultNeed())return;const 
   G.eb=[];G.hz=[];G.bm=[];G.fx.push({k:'dawn',x:p.x,y:p.y,r:Math.hypot(VW,VH)*.62,t:.9,m:.9});
   for(const e of onScreen()){const d=Math.hypot(e.x-p.x,e.y-p.y)||1;hit(e,(e.d.boss?600:500)*(1+G.t/240),(e.x-p.x)/d*500,(e.y-p.y)/d*500)}
   G.ulting=0;vacuum();hud()}
-function kill(e){e.dead=1;G.kills++;combo();if(AC&&!save.mute)sfx('kill');
+function kill(e){e.dead=1;G.kills++;const lc=CHARS[G.p.char].leech;if(lc&&G.p.hp>0)G.p.hp=Math.min(G.p.max,G.p.hp+lc);combo();if(AC&&!save.mute)sfx('kill');
   if(!e.d.boss&&G.fx.length<240){const a=Math.atan2(e.y-G.p.y,e.x-G.p.x)+rnd(-.35,.35),v=rnd(190,400);G.fx.push({k:'fly',s:SP[e.k],x:e.x,y:e.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:rnd(-14,14),t:.42,m:.42})}
   burst(e.x,e.y,e.d.boss?40:5,e.d.boss?'#f0c25a':'#d9c8f0');
   if(e.d.boss){if(G.boss===e)G.boss=G.en.find(o=>o.d.boss&&!o.dead)||null;if(e.fin)return win();drop('chest',e.x,e.y);for(let i=0;i<14;i++)drop('coin',e.x+rnd(-50,50),e.y+rnd(-50,50));G.shake=.5;sfx('boom');return}
@@ -334,7 +335,7 @@ function finish(w){
 let cards=[],openAt=0;
 function options(){const p=G.p,a=[],nw=Object.keys(p.w).length+Object.keys(p.fu).length,np=Object.keys(p.ps).length;
   const ev=Object.keys(p.w).filter(w=>p.w[w]===6).flatMap(w=>W[w].evo.map((e,i)=>({t:'w',k:w,ev:i+1,ok:p.ps[e.need]})).filter(o=>o.ok));
-  for(const w in W){const l=p.w[w]||0;if(l?l!==6&&l<TOP:nw<MAXW)a.push({t:'w',k:w,top:l===MAXL,q:l===MAXL?2:l?1.5:nw<3?1.4:1})}
+  for(const w in W){const l=p.w[w]||0;if(l?l!==6&&l<TOP:nw<MAXW)a.push({t:'w',k:w,top:l===MAXL,q:l===MAXL?2:l?1.5:(nw<3?1.1:.8)*(FUS.some(f=>!p.fu[f.id]&&(f.a===w&&p.w[f.b]||f.b===w&&p.w[f.a]))?1.5:1)})}
   for(const s in PS){const l=p.ps[s]||0;if(l?l<PMAX:np<MAXP)a.push({t:'p',k:s,q:Object.keys(p.w).some(w=>p.w[w]<7&&W[w].evo.some(e=>e.need===s))?1.2:.8})}
   for(const k in p.fu)if(p.fu[k].l<FMAX)a.push({t:'f',k,q:1.5});
   const r=ev.slice(0,3);for(const f of fusable().sort(()=>Math.random()-.5).slice(0,2))if(r.length<3)r.push({t:'f',k:f.id,fus:1});while(r.length<3&&a.length){let s=a.reduce((x,o)=>x+o.q,0),q=rnd(s),i=0;while(i<a.length-1&&(q-=a[i].q)>0)i++;r.push(a.splice(i,1)[0])}
@@ -368,7 +369,7 @@ function setState(s){state=s;for(const i of['title','level','paused','result','s
 function banner(t){$('ban').textContent=t;$('ban').hidden=false;G.ban=2.2}
 function own(){const p=G.p,f=(s,t)=>`<div><img alt="" src="${s}"><b>${t}</b></div>`;const w=Object.keys(p.w),s=Object.keys(p.ps);$('own').innerHTML=w.map(k=>{const l=p.w[k];return f(icon(k,l),l>=TOP?'覚':l>=MAXL?'極':l>7?'+'+(l-7):l>6?'':l)}).concat(Object.keys(p.fu).map(k=>f(ICON[k],p.fu[k].l>=FMAX?'極':p.fu[k].l))).join('')+'<div></div>'.repeat(Math.max(0,5-w.length-Object.keys(p.fu).length))+s.map(k=>f(ICON[k],p.ps[k]>=PMAX?'極':p.ps[k])).join('')}
 function drawBook(){let n=0;const h=Object.keys(W).map(w=>{const d=W[w];return`<div class="paper"><h3 class="m"><img alt="" src="${ICON[w]}">${d.n}</h3>${d.evo.map((e,i)=>{const s=(save.seen[w]||[])[i];n+=s?1:0;return`<div class="row ${s?'':'no'}"><img alt="" src="${ICON[w+i]}"><div><b class="m">${s?e.n:'まだ見ぬ進化'}</b><small>${s?e.d:'まだ選んだことがない'}</small><small class="k">鍵：${PS[e.need].n}</small></div></div>`}).join('')}</div>`}).join('');let m=0;const x=FUS.map((f,i)=>{const s=save.fus[i];m+=s?1:0;return`<div class="row ${s?'':'no'}"><img alt="" src="${ICON[f.id]}"><div><b class="m">${s?f.n:'まだ見ぬ合体技'}</b><small>${s?f.d:'まだ使ったことがない'}</small><small class="k">${W[f.a].n}＋${W[f.b].n}</small></div></div>`}).join('');
-  $('found').innerHTML=`進化 ${n}/24　合体技 ${m}/12<br>武器をLv 6にして、鍵のお守りを持つと進化できる`;$('booklist').innerHTML=`<div class="paper"><h3 class="m">合体技</h3><small>進化した武器2つがそろうと、レベルアップのときに合体できる</small>${x}</div>`+h}
+  $('found').innerHTML=`進化 ${n}/${Object.keys(W).length*3}　合体技 ${m}/${FUS.length}<br>武器をLv 6にして、鍵のお守りを持つと進化できる`;$('booklist').innerHTML=`<div class="paper"><h3 class="m">合体技</h3><small>進化した武器2つがそろうと、レベルアップのときに合体できる</small>${x}</div>`+h}
 function hud(){if(!G||$('hud').hidden)return;const p=G.p;$('xp').firstElementChild.style.width=Math.min(100,p.xp/needXp(p.lv)*100)+'%';$('lv').textContent='Lv '+p.lv;$('tl').hidden=G.t>=NIGHT;$('time').textContent=G.t<NIGHT?mmss(Math.ceil(NIGHT-G.t)):'決戦';$('kc').textContent='討伐 '+G.kills;
   const u=G.ult/ultNeed();$('ult').style.setProperty('--u',Math.floor(u*100)+'%');$('ult').classList.toggle('full',u>=1);$('ult').setAttribute('aria-label',u>=1?'奥義を放つ':'奥義 '+Math.floor(u*100)+'%');
   const b=G.boss;$('boss').hidden=!b;if(b){$('boss').firstElementChild.textContent=b.d.n;$('boss').querySelector('i').style.width=Math.max(0,b.hp/b.max*100)+'%'}}
@@ -383,7 +384,7 @@ function drawTitle(){const c=CHARS[save.char],s=STAGES[save.stage];
   $('snd').textContent=$('snd2').textContent=save.mute?'音：なし':'音：あり'}
 function drawChars(){const o=Object.keys(CHARS).filter(k=>save.chars.includes(k)).length,c=CHARS[save.char];$('cinfo').innerHTML=`<img alt="" src="${IMG[save.char]}"><div><b class="m">${c.n}　${stars(save.char)}</b><small>${c.d}</small><small>体力 ${Math.round(c.hp*(1+((save.star[save.char]||1)-1)*.06))}　攻撃 ${Math.round(c.atk*100*(1+((save.star[save.char]||1)-1)*.06))}%　足 ${Math.round(c.spd*100)}%</small></div>`;
   $('cnum').textContent=`仲間 ${o}/${Object.keys(CHARS).length}　同じ人がまた出ると★が増え、体力と攻撃が6%ずつ上がる`;
-  $('charlist').innerHTML=Object.keys(CHARS).map(k=>{const c=CHARS[k],o=save.chars.includes(k);return`<button data-k="${k}" class="${o?'':'no'}" aria-pressed="${save.char===k}" ${o?'':'disabled'} style="--rc:${RAR[c.r].c}"><em>${RAR[c.r].n}</em><img alt="" src="${IMG[k]}"><b>${o?c.n:'？？？'}</b><i>${o?stars(k):'ガチャで登場'}</i></button>`}).join('')}
+  $('charlist').innerHTML=Object.keys(CHARS).sort((a,b)=>save.chars.includes(b)-save.chars.includes(a)||CHARS[b].r-CHARS[a].r).map(k=>{const c=CHARS[k],o=save.chars.includes(k);return`<button data-k="${k}" class="${o?'':'no'}" aria-pressed="${save.char===k}" ${o?'':'disabled'} style="--rc:${RAR[c.r].c}"><em>${RAR[c.r].n}</em><img alt="" src="${IMG[k]}"><b>${o?c.n:'？？？'}</b><i>${o?stars(k):'ガチャで登場'}</i></button>`}).join('')}
 $('charlist').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save.char=b.dataset.k;persist();audio();sfx('pick');drawChars()};
 function drawStages(){$('stagelist').innerHTML=STAGES.map((s,i)=>{const o=i<=save.clear;return`<button data-i="${i}" class="${o?'':'no'}" ${o?'':'disabled'} aria-pressed="${save.stage===i}" style="--sc:${s.g[0]}"><img alt="" src="${BIMG[s.boss[2]]}"><span><small>${nth(i)}${save.clear>i?'　クリア済み':''}</small><b class="m">${o?s.n:'まだ行けない'}</b><small>${o?s.d:nth(i-1)+'をこえると開く'}</small><small class="k">敵の強さ ×${s.hp}　小判 ×${s.coin}</small></span></button>`}).join('')}
 $('stagelist').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save.stage=+b.dataset.i;persist();audio();sfx('pick');setState('title')};
@@ -402,7 +403,7 @@ function showPull(a){for(const t of pullT)clearTimeout(t);pullT=[];const best=Ma
   pullT.push(setTimeout(()=>{$('gres').innerHTML=a.map((x,i)=>`<div class="pc r${x.r}" style="--rc:${RAR[x.r].c};animation-delay:${i*.13}s"><em>${RAR[x.r].n}</em><img alt="" src="${IMG[x.k]}"><b>${CHARS[x.k].n}</b><i class="${x.nw?'nw':''}">${x.t}</i></div>`).join('')+(a.length===1?`<p class="sub">${CHARS[a[0].k].d}</p>`:'');
     a.forEach((x,i)=>pullT.push(setTimeout(()=>sfx(x.r===3?'win':x.r===2?'lv':'pick',0),i*130+60)));pullT.push(setTimeout(()=>{drawGacha(true)},a.length*130+250))},1100))}
 function drawGacha(res){$('gmain').hidden=!!res;$('gres').hidden=!res;$('gbtns').hidden=false;$('gcoins').textContent=`小判 ${save.coins} 枚`;
-  $('g10').innerHTML=save.free?'初回だけ 無料で10連':`10連を引く<small>小判 ${GACHA.ten}（極以上が1人確定）</small>`;$('g10').disabled=!save.free&&save.coins<GACHA.ten;$('g1').innerHTML=`1回引く<small>小判 ${GACHA.one}</small>`;$('g1').disabled=save.coins<GACHA.one;
+  $('g10').innerHTML=save.free?'無料で10連を引く<small>一度だけ。極以上が1人確定</small>':`10連を引く<small>小判 ${GACHA.ten}（極以上が1人確定）</small>`;$('g10').disabled=!save.free&&save.coins<GACHA.ten;$('g1').innerHTML=`1回引く<small>小判 ${GACHA.one}</small>`;$('g1').disabled=save.coins<GACHA.one;
   $('grate').innerHTML=RAR.map((x,i)=>`<p><span><em style="--rc:${x.c}">${x.n}</em>${Object.values(CHARS).filter(c=>c.r===i).map(c=>c.n).join('、')}</span><b>${x.p}%</b></p>`).join('')+`<p class="kk">あと${GACHA.pity-save.pity}回以内に「神」が必ず出ます。同じ段階の中では、どのキャラも同じ確率です。</p>`}
 $('g10').onclick=()=>draw(10);$('g1').onclick=()=>draw(1);
 function drawShop(){$('coins').textContent=`小判 ${save.coins} 枚　強化はずっと残ります`;$('shoplist').innerHTML=Object.keys(SHOP).map(k=>{const s=SHOP[k],l=save.up[k]||0,c=s.c*(l+1);return`<button data-k="${k}" ${l>=s.max||save.coins<c?'disabled':''}><b class="m">${s.n}　${l}/${s.max}</b><small>${s.d}</small><span>${l>=s.max?'済':c+' 枚'}</span></button>`}).join('')}
